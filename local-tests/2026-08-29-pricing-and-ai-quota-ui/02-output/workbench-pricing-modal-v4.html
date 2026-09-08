@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>雅思口语工作台 · 套餐中心（新定价）</title>
+  <style>
+    :root {
+      --artboard-width: 1440px;
+      --artboard-height: 825px;
+      --page-bg: #ebe8ef;
+      --ink: #28252d;
+      --muted: #7f7885;
+      --line: #e2dde8;
+      --purple: #7655c5;
+      --purple-soft: #f1ecff;
+      --green: #68b77e;
+      --green-soft: #ebf7ee;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; overflow-x: hidden; }
+    body {
+      background: var(--page-bg);
+      color: var(--ink);
+      font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button { font: inherit; }
+    .workspace {
+      width: min(var(--artboard-width), calc(100vw - 24px));
+      margin: 16px auto 40px;
+    }
+    .artboard {
+      position: relative;
+      width: 100%;
+      height: min(var(--artboard-height), calc(100vh - 32px));
+      min-height: 620px;
+      overflow: hidden;
+      background: #f8f7fa;
+      isolation: isolate;
+    }
+    .real-workbench {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #f8f7fa;
+    }
+    .pricing-modal {
+      position: absolute;
+      z-index: 2;
+      inset: 28px 50px;
+      display: grid;
+      grid-template-rows: 90px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid rgba(111, 95, 127, .22);
+      border-radius: 28px;
+      background: #f8f7fa;
+      box-shadow: 0 28px 70px rgba(52, 39, 65, .24), 0 4px 16px rgba(52, 39, 65, .12);
+    }
+    .modal-header {
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid #e5e0e9;
+      background: rgba(255, 255, 255, .98);
+    }
+    .header-copy { display: flex; align-items: center; gap: 18px; }
+    .header-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .header-copy h1 { margin: 0; font-size: 24px; letter-spacing: -.04em; }
+    .header-copy p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .current-balance {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 14px;
+      border: 1px solid #e0dae7;
+      border-radius: 13px;
+      background: #fff;
+      color: #706978;
+      font-size: 11px;
+    }
+    .current-balance b { color: var(--purple); font-size: 14px; }
+    .close-button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #e0dae7;
+      border-radius: 12px;
+      background: #fff;
+      color: #6e6673;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-scroll {
+      min-height: 0;
+      overflow-y: scroll;
+      overscroll-behavior: contain;
+      scrollbar-color: #b7aec4 #eeeaf1;
+      scrollbar-width: thin;
+    }
+    .modal-scroll::-webkit-scrollbar { width: 12px; }
+    .modal-scroll::-webkit-scrollbar-track { margin: 10px 0; border-radius: 999px; background: #eeeaf1; }
+    .modal-scroll::-webkit-scrollbar-thumb { border: 3px solid #eeeaf1; border-radius: 999px; background: #aca1ba; }
+    .modal-content { padding: 24px 28px 34px; }
+    .intro-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 17px;
+    }
+    .intro-row h2 { margin: 0; font-size: 22px; letter-spacing: -.04em; }
+    .intro-row p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #776b83;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .scroll-hint i {
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ece6f4;
+      font-style: normal;
+    }
+    .comparison-wrap {
+      margin: 20px 0 19px;
+      padding: 17px 18px 15px;
+      border: 1px solid #ddd7e4;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(69, 51, 83, .06);
+    }
+    .comparison-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .comparison-title h3 { margin: 0; font-size: 15px; }
+    .comparison-title span { color: #8c8391; font-size: 9px; }
+    .comparison-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid #e3dee8;
+      border-radius: 13px;
+      font-size: 10px;
+    }
+    .comparison-table th,
+    .comparison-table td {
+      padding: 10px 9px;
+      border-right: 1px solid #e8e3eb;
+      border-bottom: 1px solid #e8e3eb;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .comparison-table th:first-child,
+    .comparison-table td:first-child { padding-left: 13px; text-align: left; }
+    .comparison-table th:last-child,
+    .comparison-table td:last-child { border-right: 0; }
+    .comparison-table tr:last-child td { border-bottom: 0; }
+    .comparison-table thead th { background: #f5f2f8; color: #766d7b; font-size: 9px; }
+    .comparison-table tbody tr:nth-child(4) td { background: #f7f3ff; }
+    .comparison-table tbody tr:nth-child(5) td { background: #302c34; color: #fff; }
+    .comparison-table tbody tr:nth-child(6) td { background: #f0f8f2; }
+    .comparison-table strong { color: var(--purple); font-size: 12px; }
+    .comparison-table tbody tr:nth-child(5) strong { color: #bca7ff; }
+    .comparison-table tbody tr:nth-child(6) strong { color: #3f8d56; }
+    .cards-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 1px 12px;
+    }
+    .cards-heading h3 { margin: 0; font-size: 16px; }
+    .cards-heading span { color: #8d8591; font-size: 9px; }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .plan {
+      position: relative;
+      min-width: 0;
+      min-height: 445px;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 20px 18px;
+      border: 1px solid #ded9e5;
+      border-radius: 19px;
+      background: #fff;
+      box-shadow: 0 14px 32px rgba(69, 51, 83, .07);
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+      grid-column: span 2;
+    }
+    .plan:hover { transform: translateY(-2px); border-color: #bfb1dc; box-shadow: 0 18px 38px rgba(69, 51, 83, .12); }
+    .plan.free { background: #fdfdfd; }
+    .plan.recommended {
+      border: 2px solid var(--purple);
+      background: linear-gradient(180deg, #fbf9ff 0%, #f3efff 100%);
+      box-shadow: 0 18px 40px rgba(96, 67, 168, .16);
+    }
+    .plan.monthly {
+      border-color: #35313b;
+      background: #2b2830;
+      color: #fff;
+    }
+    .plan.lifetime {
+      border: 2px solid #76b087;
+      background: linear-gradient(180deg, #fbfffc 0%, #eef8f1 100%);
+      box-shadow: 0 18px 40px rgba(67, 137, 88, .13);
+    }
+    .plan-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #2c2931;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .monthly .plan-badge { background: #7e5fd0; }
+    .lifetime .plan-badge { background: #4d9362; }
+    .plan-kicker { color: #8b8291; font-size: 10px; font-weight: 900; letter-spacing: .06em; }
+    .monthly .plan-kicker { color: #bbb3c1; }
+    .plan h3 { margin: 9px 0 0; font-size: 19px; letter-spacing: -.03em; }
+    .price { display: flex; align-items: baseline; gap: 6px; margin-top: 16px; }
+    .price .currency { font-size: 18px; font-weight: 900; }
+    .price strong { font-size: 45px; line-height: 1; letter-spacing: -.055em; }
+    .price small { color: #89818e; font-size: 11px; }
+    .monthly .price small { color: #bcb5c2; }
+    .plan-lead { min-height: 43px; margin: 13px 0 0; color: #716a77; font-size: 11px; line-height: 1.65; }
+    .monthly .plan-lead { color: #c7c1cb; }
+    .benefits { display: grid; gap: 9px; margin: 15px 0 0; padding: 0; list-style: none; }
+    .benefits li {
+      position: relative;
+      padding-left: 21px;
+      color: #4f4954;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .monthly .benefits li { color: #eeeaf2; }
+    .benefits li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .benefits li.key-benefit {
+      color: #2e2932;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .monthly .benefits li.key-benefit { color: #fff; }
+    .plan-note {
+      margin-top: auto;
+      padding-top: 13px;
+      color: #847a8d;
+      font-size: 9px;
+      line-height: 1.55;
+    }
+    .monthly .plan-note { color: #aca4b1; }
+    .choose-plan {
+      width: 100%;
+      margin-top: 13px;
+      padding: 12px 10px;
+      border: 0;
+      border-radius: 12px;
+      background: #2c2931;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .recommended .choose-plan { background: var(--purple); }
+    .monthly .choose-plan { background: #7b5acb; }
+    .lifetime .choose-plan { background: #4d9362; }
+    .choose-plan.is-selected { box-shadow: 0 0 0 3px rgba(118, 85, 197, .2); }
+    .selection-strip {
+      display: grid;
+      grid-template-columns: 1.25fr .9fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-top: 18px;
+      padding: 17px 19px;
+      border: 1px solid #ddd6e5;
+      border-radius: 17px;
+      background: #fff;
+    }
+    .selection-strip label { display: block; color: #908694; font-size: 9px; }
+    .selection-strip strong { display: block; margin-top: 6px; font-size: 14px; }
+    .selection-strip strong em { color: var(--purple); font-size: 18px; font-style: normal; }
+    .selection-strip button {
+      padding: 12px 19px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--purple);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .info-panel {
+      padding: 20px;
+      border: 1px solid #dfdae5;
+      border-radius: 18px;
+      background: #fff;
+    }
+    .info-panel h3 { margin: 0; font-size: 15px; }
+    .info-panel > p { margin: 7px 0 0; color: #837b88; font-size: 10px; line-height: 1.6; }
+    .rights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+    .right-card { padding: 13px; border-radius: 13px; background: #f7f4fb; }
+    .right-card b { display: block; font-size: 11px; }
+    .right-card span { display: block; margin-top: 6px; color: #807788; font-size: 9px; line-height: 1.55; }
+    .rule-list { display: grid; gap: 10px; margin-top: 14px; }
+    .rule {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: #6f6775;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .rule i {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--green-soft);
+      color: #479a5f;
+      font-style: normal;
+      font-weight: 900;
+    }
+    .footnote { margin: 16px 3px 0; color: #9a929e; font-size: 9px; text-align: center; }
+    .inline-checkout {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      background: #f3f2f4;
+    }
+    .inline-checkout[hidden] { display: none; }
+    .inline-checkout-head {
+      position: relative;
+      padding: 27px 34px 25px;
+      overflow: hidden;
+      color: var(--ink);
+      background: radial-gradient(circle at 86% 12%, rgba(104, 183, 126, .2), transparent 34%), linear-gradient(125deg, #f6f3ff, #eee8ff 62%, #edf7ef);
+    }
+    .inline-checkout-head::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .26;
+      background-image: linear-gradient(rgba(118,85,197,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(118,85,197,.14) 1px, transparent 1px);
+      background-size: 52px 52px;
+      pointer-events: none;
+    }
+    .inline-head-row { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .inline-head-row small { display: block; margin-bottom: 7px; color: var(--purple); font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+    .inline-head-row h2 { margin: 0; font-size: 32px; letter-spacing: -.05em; }
+    .inline-head-row p { margin: 8px 0 0; color: #756d7c; font-size: 11px; }
+    .inline-close { width: 40px; height: 40px; border: 1px solid #dbd3e8; border-radius: 12px; background: rgba(255,255,255,.82); color: #5e5667; font-size: 21px; cursor: pointer; }
+    .inline-current { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; margin-top: 20px; color: #746d7a; font-size: 11px; }
+    .inline-current i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .inline-current strong { color: #2b2730; font-size: 13px; }
+    .inline-checkout-body { min-height: 0; overflow-y: auto; padding: 24px 30px; }
+    .inline-checkout-inner { width: min(760px, 100%); margin: 0 auto; }
+    .inline-back { margin-bottom: 17px; border: 0; background: transparent; color: #67606d; font-size: 11px; cursor: pointer; }
+    .inline-benefit-card { padding: 23px 25px; border: 1px solid #e1dce6; border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(58, 44, 70, .07); }
+    .inline-benefit-card h3, .inline-payment h3 { margin: 0; color: #77707c; font-size: 11px; }
+    .inline-benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 18px 0 0; padding: 0; list-style: none; }
+    .inline-benefits li { position: relative; padding-left: 23px; color: #514a56; font-size: 11px; line-height: 1.45; }
+    .inline-benefits li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-size: 14px; font-weight: 900; }
+    .inline-payment { margin-top: 21px; }
+    .inline-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 11px; }
+    .inline-method { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 0 16px; border: 1px solid #dfdae4; border-radius: 13px; background: #fff; color: #4e4753; font-size: 11px; font-weight: 900; cursor: pointer; }
+    .inline-method span { display: flex; align-items: center; gap: 9px; }
+    .inline-method i { width: 13px; height: 13px; border-radius: 4px; background: #2fb365; }
+    .inline-method.alipay i { background: #2979f2; }
+    .inline-method b { display: none; }
+    .inline-method.active { padding: 0 15px; border: 2px solid var(--purple); box-shadow: 0 0 0 3px rgba(118,85,197,.1); }
+    .inline-method.active b { display: inline; }
+    .inline-agreement { display: flex; align-items: flex-start; gap: 8px; margin-top: 13px; color: #817985; font-size: 9px; }
+    .inline-agreement input { margin: 0; accent-color: var(--purple); }
+    .inline-legal { margin-top: 18px; padding-top: 15px; border-top: 1px solid #e1dde5; color: #8a828f; font-size: 9px; text-align: center; }
+    .inline-checkout-foot { border-top: 1px solid #e3dee7; background: #fff; }
+    .inline-foot-inner { width: min(760px, calc(100% - 60px)); display: grid; grid-template-columns: auto minmax(340px, 500px); align-items: center; justify-content: end; gap: 26px; margin: 0 auto; padding: 16px 0; }
+    .inline-total { text-align: right; }
+    .inline-total span { display: block; color: #8b8390; font-size: 9px; }
+    .inline-total strong { font-size: 26px; letter-spacing: -.05em; }
+    .inline-pay { min-height: 52px; border: 0; border-radius: 12px; background: var(--purple); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; box-shadow: 0 8px 18px rgba(118,85,197,.22); }
+    .inline-toast { position: absolute; left: 50%; bottom: 82px; z-index: 3; transform: translate(-50%, 14px); padding: 11px 17px; border-radius: 999px; background: #28242d; color: #fff; font-size: 10px; opacity: 0; pointer-events: none; transition: .2s ease; }
+    .inline-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .export-controls { display: flex; justify-content: center; margin-top: 22px; }
+    .export-button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 24px;
+      background: var(--purple);
+      color: #fff;
+      font: 700 16px/1 Arial, "Microsoft YaHei", sans-serif;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(96, 67, 168, .24);
+    }
+    .export-button:disabled { cursor: wait; opacity: .65; }
+    .export-status { min-height: 20px; margin: 10px 0 0; color: #5e5664; text-align: center; font-size: 13px; }
+
+    @media (max-width: 1100px) {
+      .pricing-modal { inset: 18px 24px; }
+      .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .plan { grid-column: auto; }
+      .comparison-wrap { overflow-x: auto; }
+      .comparison-table { min-width: 900px; }
+    }
+
+    @media (max-width: 680px) {
+      .workspace { width: 100vw; margin: 0; }
+      .artboard { width: 100vw; height: 100vh; min-height: 600px; }
+      .pricing-modal {
+        inset: 8px;
+        grid-template-rows: auto minmax(0, 1fr);
+        border-radius: 18px;
+      }
+      .modal-header { padding: 13px 14px; }
+      .header-copy { gap: 10px; }
+      .header-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 18px; }
+      .header-copy h1 { font-size: 18px; }
+      .header-copy p, .current-balance { display: none; }
+      .close-button { width: 34px; height: 34px; }
+      .modal-content { padding: 18px 14px 28px; }
+      .intro-row { display: block; margin-bottom: 14px; }
+      .intro-row h2 { font-size: 20px; }
+      .scroll-hint, .cards-heading span { display: none; }
+      .cards-heading { margin-top: 18px; }
+      .plans { grid-template-columns: 1fr; gap: 12px; }
+      .plan { min-height: 0; padding: 18px 18px 16px; }
+      .plan-lead { min-height: 0; }
+      .selection-strip { grid-template-columns: 1fr; }
+      .selection-strip button { width: 100%; }
+      .lower-grid, .rights-grid { grid-template-columns: 1fr; }
+      .comparison-wrap { margin-top: 16px; padding: 14px; }
+      .comparison-title { align-items: flex-start; gap: 10px; }
+      .comparison-title span { text-align: right; }
+      .export-controls { margin: 14px 0 24px; }
+      .inline-checkout-head { padding: 22px 20px; }
+      .inline-checkout-body { padding: 20px 14px; }
+      .inline-benefits, .inline-methods { grid-template-columns: 1fr; }
+      .inline-foot-inner { width: calc(100% - 28px); grid-template-columns: 1fr; gap: 8px; }
+      .inline-total { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <section id="artboard" class="artboard" aria-label="雅思口语工作台套餐中心原型">
+      <img class="real-workbench" src="../inputs/workbench-prepare-real.png" alt="真实雅思口语工作台训练准备页" />
+      <section class="pricing-modal" aria-label="选择训练套餐">
+        <header class="modal-header">
+          <div class="header-copy">
+            <div class="header-icon">⚡</div>
+            <div>
+              <h1>选择适合你的训练套餐</h1>
+              <p>题库永久免费；简单回答用 AI 答案优化，重点回答再做深度评估。</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="current-balance"><span>当前剩余</span><b>深度评估 2 次</b><span>·</span><b>模考 0 次</b><span>·</span><b>答案优化未开通</b></div>
+            <button class="close-button" type="button" aria-label="关闭">×</button>
+          </div>
+        </header>
+        <div class="modal-scroll" id="modal-scroll">
+          <div class="modal-content">
+            <div class="intro-row">
+              <div>
+                <h2>选择适合你的训练套餐</h2>
+                <p>先按备考周期选择主套餐，也可以按需单独购买深度评估或完整模考。</p>
+              </div>
+              <div class="scroll-hint"><i>↓</i> 下滑查看完整套餐与权益对比</div>
+            </div>
+            <div class="cards-heading">
+              <h3>套餐完整说明</h3>
+              <span>所有付费套餐均包含基础免费版全部功能</span>
+            </div>
+            <div class="plans">
+              <article class="plan free" data-plan="基础免费版" data-quota="新用户 1 次深度评估 + 3 份答案优化体验；题库永久免费">
+                <span class="plan-badge">永久免费</span>
+                <div class="plan-kicker">基础训练</div>
+                <h3>基础免费版</h3>
+                <div class="price"><span class="currency">¥</span><strong>0</strong><small>/ 永久</small></div>
+                <p class="plan-lead">免费使用完整题库，建立自己的口语训练与表达积累。</p>
+                <ul class="benefits">
+                  <li class="key-benefit">全量雅思口语题库，永久免费使用</li>
+                  <li class="key-benefit">新用户体验 1 次 AI 四项深度评估</li>
+                  <li class="key-benefit">体验 3 份 AI 答案优化</li>
+                  <li>创建学习计划与每日训练任务</li>
+                  <li>回答录音与训练历史永久保存</li>
+                  <li>自己创建、编辑表达笔记</li>
+                  <li>使用星图连接表达与新题进行迁移测试</li>
+                  <li>已有复训任务可永久练习</li>
+                </ul>
+                <p class="plan-note">体验权益用完后仍可免费训练、查看历史，并继续使用已经生成的学习资产。</p>
+                <button class="choose-plan" type="button">免费开始训练</button>
+              </article>
+              <article class="plan" data-plan="AI 四项深度评估包" data-quota="4 次单题 AI 四项深度评估；复训永久可用">
+                <span class="plan-badge">按次购买</span>
+                <div class="plan-kicker">重点回答深度复盘</div>
+                <h3>AI 四项深度评估包</h3>
+                <div class="price"><span class="currency">¥</span><strong>9.9</strong><small>/ 4 次</small></div>
+                <p class="plan-lead">包含基础免费版全部功能，适合挑选重点回答进行深度复盘。</p>
+                <ul class="benefits">
+                  <li class="key-benefit">4 次单题 AI 四项深度评估</li>
+                  <li class="key-benefit">评估问题自动进入复训，可永久练习</li>
+                  <li>四项评分定位原回答证据，说明问题、影响和修改方向</li>
+                  <li>生成 Band 6、6.5–7、7.5+ 三档提分答案</li>
+                  <li>收藏 AI 表达与批改，进入复盘笔记本和星图</li>
+                </ul>
+                <p class="plan-note">每份回答消耗 1 次，4 次额度可以分开使用。</p>
+                <button class="choose-plan" type="button">购买 4 次单题评估</button>
+              </article>
+              <article class="plan" data-plan="单次完整模考" data-quota="1 次完整模考（含智能追问与整场评估）；复训永久可用">
+                <span class="plan-badge">完整流程</span>
+                <div class="plan-kicker">真实考场体验</div>
+                <h3>单次完整模考</h3>
+                <div class="price"><span class="currency">¥</span><strong>19.9</strong><small>/ 1 次</small></div>
+                <p class="plan-lead">包含基础免费版全部功能，适合提前检验完整口语表现。</p>
+                <ul class="benefits">
+                  <li class="key-benefit">1 次完整雅思口语模考（含智能追问）</li>
+                  <li class="key-benefit">评估问题自动进入复训，可永久练习</li>
+                  <li class="key-benefit">完整模拟雅思口语真实考场流程与节奏</li>
+                  <li>约 11–14 分钟，AI 考官根据回答自然追问</li>
+                  <li>生成整场 AI 四项深度评估与复盘报告</li>
+                  <li>生成三档提分答案，支持收藏到笔记本和星图</li>
+                </ul>
+                <p class="plan-note">整场只扣 1 次完整模考，不按其中每份回答重复扣单题评估次数。</p>
+                <button class="choose-plan" type="button">开始完整模考</button>
+              </article>
+              <article class="plan recommended" data-plan="7 天 AI 畅练包" data-quota="8 次深度评估 + 1 次模考 + 7 天答案优化；复训永久可用">
+                <span class="plan-badge">推荐入门</span>
+                <div class="plan-kicker">短期冲刺</div>
+                <h3>7 天 AI 畅练包</h3>
+                <div class="price"><span class="currency">¥</span><strong>49.9</strong><small>/ 7 天</small></div>
+                <p class="plan-lead">包含基础免费版全部功能，适合考前一周集中训练和验证。</p>
+                <ul class="benefits">
+                  <li class="key-benefit">8 次单题 AI 四项深度评估</li>
+                  <li class="key-benefit">1 次完整雅思口语模考（含智能追问）</li>
+                  <li class="key-benefit">7 天 AI 答案优化，不扣深度评估次数</li>
+                  <li class="key-benefit">评估问题自动进入复训，可永久练习</li>
+                  <li>所有评估均包含原回答证据与三档提分答案</li>
+                  <li>AI 表达与批改可收藏到笔记本和星图</li>
+                </ul>
+                <p class="plan-note">每份完成的训练回答可生成 1 版优化答案；同一回答重复查看不重复生成。</p>
+                <button class="choose-plan" type="button">开启 7 天 AI 畅练</button>
+              </article>
+              <article class="plan monthly" data-plan="30 天 AI 畅练包" data-quota="24 次深度评估 + 3 次模考 + 30 天答案优化；复训永久可用">
+                <span class="plan-badge">长期最省心</span>
+                <div class="plan-kicker">系统提分</div>
+                <h3>30 天 AI 畅练包</h3>
+                <div class="price"><span class="currency">¥</span><strong>129</strong><small>/ 30 天</small></div>
+                <p class="plan-lead">包含基础免费版全部功能，适合按计划持续训练和阶段验证。</p>
+                <ul class="benefits">
+                  <li class="key-benefit">24 次单题 AI 四项深度评估</li>
+                  <li class="key-benefit">3 次完整雅思口语模考（均含智能追问）</li>
+                  <li class="key-benefit">30 天 AI 答案优化，不扣深度评估次数</li>
+                  <li class="key-benefit">评估问题自动进入复训，可永久练习</li>
+                  <li>所有评估均包含原回答证据与三档提分答案</li>
+                  <li>AI 表达与批改持续沉淀到笔记本和星图</li>
+                </ul>
+                <p class="plan-note">套餐权益自购买起 30 天有效；到期后，训练历史、报告、收藏和复训任务继续保留。</p>
+                <button class="choose-plan" type="button">开启 30 天系统提分</button>
+              </article>
+              <article class="plan lifetime" data-plan="长期 AI 能力包" data-quota="36 次深度评估 + 6 次模考长期有效；180 天答案优化；复训永久可用">
+                <span class="plan-badge">长期有效</span>
+                <div class="plan-kicker">灵活备考</div>
+                <h3>长期 AI 能力包</h3>
+                <div class="price"><span class="currency">¥</span><strong>199</strong><small>/ 长期有效</small></div>
+                <p class="plan-lead">包含基础免费版全部功能，适合备考周期不固定、希望按自己的节奏使用。</p>
+                <ul class="benefits">
+                  <li class="key-benefit">36 次单题 AI 四项深度评估，长期有效</li>
+                  <li class="key-benefit">6 次完整雅思口语模考，长期有效</li>
+                  <li class="key-benefit">180 天 AI 答案优化，不扣深度评估次数</li>
+                  <li class="key-benefit">评估问题自动进入复训，可永久练习</li>
+                  <li>所有评估均包含原回答证据与三档提分答案</li>
+                  <li>AI 表达与批改可收藏到笔记本和星图</li>
+                </ul>
+                <p class="plan-note">深度评估与模考次数长期有效；答案优化权益自购买起 180 天有效。</p>
+                <button class="choose-plan" type="button">购买长期能力包</button>
+              </article>
+            </div>
+            <section class="comparison-wrap" aria-label="六档套餐权益对比">
+              <div class="comparison-title">
+                <h3>六档套餐权益对比</h3>
+                <span>看完完整套餐后，再集中核对关键次数</span>
+              </div>
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>套餐</th>
+                    <th>价格</th>
+                    <th>单题深度评估</th>
+                    <th>完整模考</th>
+                    <th>AI 答案优化</th>
+                    <th>同类问题复训</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>基础免费版</td><td><strong>¥0</strong></td><td><strong>新用户 1 次</strong></td><td>0 次</td><td><strong>体验 3 份</strong></td><td>已生成任务永久练习</td></tr>
+                  <tr><td>AI 四项深度评估包</td><td><strong>¥9.9</strong></td><td><strong>4 次</strong></td><td>0 次</td><td>—</td><td>问题自动归类，永久练习</td></tr>
+                  <tr><td>单次完整模考</td><td><strong>¥19.9</strong></td><td>整场报告</td><td><strong>1 次</strong></td><td>含模考提分答案</td><td>问题自动归类，永久练习</td></tr>
+                  <tr><td>7 天 AI 畅练包</td><td><strong>¥49.9</strong></td><td><strong>8 次</strong></td><td><strong>1 次</strong></td><td><strong>7 天</strong></td><td>问题自动归类，永久练习</td></tr>
+                  <tr><td>30 天 AI 畅练包</td><td><strong>¥129</strong></td><td><strong>24 次</strong></td><td><strong>3 次</strong></td><td><strong>30 天</strong></td><td>问题自动归类，永久练习</td></tr>
+                  <tr><td>长期 AI 能力包</td><td><strong>¥199</strong></td><td><strong>36 次，长期有效</strong></td><td><strong>6 次，长期有效</strong></td><td><strong>180 天</strong></td><td>问题自动归类，永久练习</td></tr>
+                </tbody>
+              </table>
+            </section>
+            <section class="selection-strip" aria-label="套餐选择结果">
+              <div>
+                <label>当前选择</label>
+                <strong id="selected-plan">7 天 AI 畅练包</strong>
+              </div>
+              <div>
+                <label>到账权益</label>
+                <strong id="selected-quota"><em>8 次</em>深度评估 + 1 次模考 + 7 天答案优化；复训永久可用</strong>
+              </div>
+              <button id="checkout-button" type="button">确认套餐并支付</button>
+            </section>
+            <div class="lower-grid">
+              <section class="info-panel">
+                <h3>套餐到期后，这些内容依然可以使用</h3>
+                <p>答案优化权益或限时套餐到期后，不会锁住已经形成的学习资产。</p>
+                <div class="rights-grid">
+                  <div class="right-card"><b>训练历史</b><span>已完成训练、回答记录与时间线继续可查。</span></div>
+                  <div class="right-card"><b>复盘笔记本与星图</b><span>手写笔记、AI 收藏内容和表达连接继续可用。</span></div>
+                  <div class="right-card"><b>优化答案与同类复训</b><span>已生成的优化答案继续可查；评估问题进入复训后可永久练习。</span></div>
+                </div>
+              </section>
+              <section class="info-panel">
+                <h3>额度怎么扣，一眼说清楚</h3>
+                <div class="rule-list">
+                  <div class="rule"><i>1</i><span><b>全量题库</b>永久免费开放，不按训练题数扣费。</span></div>
+                  <div class="rule"><i>2</i><span><b>AI 答案优化</b>每份完成的训练回答生成 1 版，不扣深度评估次数，也不生成评分和复盘报告。</span></div>
+                  <div class="rule"><i>3</i><span><b>单题 AI 四项深度评估</b>按一份回答扣 1 次，由用户选择是否生成。</span></div>
+                  <div class="rule"><i>4</i><span><b>完整模考</b>按整场扣 1 次，包含智能追问、整场 AI 四项深度评估与复盘报告。</span></div>
+                  <div class="rule"><i>5</i><span><b>同类问题复训</b>由评估结果自动生成，不扣评估或模考次数，可永久练习。</span></div>
+                </div>
+              </section>
+            </div>
+            <p class="footnote">原型说明：本页仅用于确认套餐层级、额度逻辑与页面交互，不代表支付功能已经接入。</p>
+          </div>
+        </div>
+        <section class="inline-checkout" id="inline-checkout" aria-label="确认购买" hidden>
+          <header class="inline-checkout-head">
+            <div class="inline-head-row">
+              <div><small>安全支付</small><h2>确认购买</h2><p>核对深度评估、完整模考与答案优化权益，确认后完成付款。</p></div>
+              <button class="inline-close" id="inline-close" type="button" aria-label="关闭确认购买">×</button>
+            </div>
+            <div class="inline-current"><i></i><span>当前选择：</span><strong id="inline-plan-name">7 天 AI 畅练包</strong><span>·</span><b id="inline-payment-status">待支付</b></div>
+          </header>
+          <div class="inline-checkout-body">
+            <div class="inline-checkout-inner">
+              <button class="inline-back" id="inline-back" type="button">← 返回比较套餐</button>
+              <section class="inline-benefit-card">
+                <h3>已选套餐包含</h3>
+                <ul class="inline-benefits" id="inline-benefits"></ul>
+              </section>
+              <section class="inline-payment">
+                <h3>支付方式</h3>
+                <div class="inline-methods">
+                  <button class="inline-method wechat active" type="button" data-inline-method="微信支付"><span><i></i>微信支付</span><b>✓</b></button>
+                  <button class="inline-method alipay" type="button" data-inline-method="支付宝"><span><i></i>支付宝</span><b>✓</b></button>
+                </div>
+                <label class="inline-agreement"><input id="inline-agreement" type="checkbox" checked /> <span>我已阅读并同意服务条款与退款政策</span></label>
+              </section>
+              <div class="inline-legal">支付成功后权益自动到账；Band 成绩为 AI 评估，仅供学习参考。</div>
+            </div>
+          </div>
+          <footer class="inline-checkout-foot">
+            <div class="inline-foot-inner">
+              <div class="inline-total"><span>本次支付</span><strong>¥<b id="inline-price">49.9</b></strong></div>
+              <button class="inline-pay" id="inline-pay" type="button">微信扫码支付 · ¥49.9</button>
+            </div>
+          </footer>
+          <div class="inline-toast" id="inline-toast">支付功能将在接入正式收款通道后启用。</div>
+        </section>
+      </section>
+    </section>
+    <div id="export-controls" class="export-controls">
+      <div>
+        <button id="export-png" class="export-button" type="button">⇩ 导出 PNG</button>
+        <p id="export-status" class="export-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    const button = document.getElementById('export-png');
+    const status = document.getElementById('export-status');
+    const artboard = document.getElementById('artboard');
+    const selectedPlan = document.getElementById('selected-plan');
+    const selectedQuota = document.getElementById('selected-quota');
+    const checkoutButton = document.getElementById('checkout-button');
+    const inlineCheckout = document.getElementById('inline-checkout');
+    const inlinePlanName = document.getElementById('inline-plan-name');
+    const inlineBenefits = document.getElementById('inline-benefits');
+    const inlinePrice = document.getElementById('inline-price');
+    const inlinePay = document.getElementById('inline-pay');
+    const inlineAgreement = document.getElementById('inline-agreement');
+    const inlineToast = document.getElementById('inline-toast');
+    let selectedPlanCard = document.querySelector('.plan.recommended');
+    let inlineMethod = '微信支付';
+    function selectPlan(plan, planButton) {
+      document.querySelectorAll('.choose-plan').forEach((item) => item.classList.remove('is-selected'));
+      planButton.classList.add('is-selected');
+      selectedPlanCard = plan;
+      selectedPlan.textContent = plan.dataset.plan;
+      selectedQuota.textContent = plan.dataset.quota;
+    }
+    function updateInlinePaymentCopy() {
+      const price = selectedPlanCard.querySelector('.price strong').textContent.trim();
+      inlinePay.textContent = `${inlineMethod}扫码支付 · ¥${price}`;
+    }
+    function openInlineCheckout(plan) {
+      if (!plan || plan.classList.contains('free')) return;
+      selectedPlanCard = plan;
+      const price = plan.querySelector('.price strong').textContent.trim();
+      const benefitItems = [...plan.querySelectorAll('.benefits li')].map((item) => item.textContent.trim());
+      inlinePlanName.textContent = plan.dataset.plan;
+      inlinePrice.textContent = price;
+      inlineBenefits.innerHTML = benefitItems.map((item) => `<li>${item}</li>`).join('');
+      inlineMethod = '微信支付';
+      document.querySelectorAll('.inline-method').forEach((item) => item.classList.toggle('active', item.dataset.inlineMethod === inlineMethod));
+      inlineAgreement.checked = true;
+      inlinePay.disabled = false;
+      updateInlinePaymentCopy();
+      inlineCheckout.hidden = false;
+    }
+    function closeInlineCheckout() {
+      inlineCheckout.hidden = true;
+      inlineToast.classList.remove('show');
+    }
+    document.querySelectorAll('.choose-plan').forEach((planButton) => {
+      planButton.addEventListener('click', () => {
+        const plan = planButton.closest('.plan');
+        selectPlan(plan, planButton);
+        openInlineCheckout(plan);
+      });
+    });
+    checkoutButton.addEventListener('click', () => {
+      openInlineCheckout(selectedPlanCard);
+    });
+    document.getElementById('inline-back').addEventListener('click', closeInlineCheckout);
+    document.getElementById('inline-close').addEventListener('click', closeInlineCheckout);
+    document.querySelectorAll('.inline-method').forEach((methodButton) => {
+      methodButton.addEventListener('click', () => {
+        document.querySelectorAll('.inline-method').forEach((item) => item.classList.remove('active'));
+        methodButton.classList.add('active');
+        inlineMethod = methodButton.dataset.inlineMethod;
+        updateInlinePaymentCopy();
+      });
+    });
+    inlineAgreement.addEventListener('change', () => { inlinePay.disabled = !inlineAgreement.checked; });
+    inlinePay.addEventListener('click', () => {
+      inlineToast.classList.add('show');
+      window.setTimeout(() => inlineToast.classList.remove('show'), 2300);
+    });
+    const defaultPlanButton = selectedPlanCard.querySelector('.choose-plan');
+    selectPlan(selectedPlanCard, defaultPlanButton);
+    async function waitForImages(root) {
+      const images = [...root.querySelectorAll('img')];
+      await Promise.all(images.map((img) => {
+        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', () => reject(new Error(`图片加载失败：${img.src}`)), { once: true });
+        });
+      }));
+    }
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = '正在生成 PNG…';
+      try {
+        if (!window.html2canvas) throw new Error('PNG 导出组件未加载，请联网后刷新页面。');
+        await document.fonts.ready;
+        await waitForImages(artboard);
+        const canvas = await html2canvas(artboard, {
+          backgroundColor: null,
+          scale: 1,
+          useCORS: true,
+          logging: false,
+          width: artboard.offsetWidth,
+          height: artboard.offsetHeight,
+          windowWidth: artboard.offsetWidth,
+          windowHeight: artboard.offsetHeight
+        });
+        const link = document.createElement('a');
+        link.download = 'workbench-pricing-modal-v4-export.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        status.textContent = `已导出 ${canvas.width} × ${canvas.height} PNG`;
+      } catch (error) {
+        console.error(error);
+        status.textContent = `导出失败：${error.message}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
